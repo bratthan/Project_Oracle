@@ -1,0 +1,16 @@
+services:
+  postgres_db:
+    image: postgres:15-alpine
+    container_name: oracle_db
+    restart: always
+    environment:
+      POSTGRES_USER: oracle_user
+      POSTGRES_PASSWORD: super_secret_password
+      POSTGRES_DB: oracle_market_data
+    ports:
+      - "54321:5432"  # <-- PORTU ÇOK YUKARI TAŞIDIK (54321)
+    volumes:
+      - oracle_pg_data:/var/lib/postgresql/data
+
+volumes:
+  oracle_pg_data:
