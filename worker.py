@@ -1,4 +1,6 @@
 import asyncio
+import sys
+import os
 import aiohttp
 import asyncpg
 from datetime import datetime
@@ -6,11 +8,11 @@ from datetime import datetime
 # Mimari Not: Şu an kod Windows'ta çalıştığı için localhost ve 54321 kullanıyoruz.
 # İleride bu kodu da Docker içine aldığımızda burası değişecek.
 DB_CREDENTIALS = {
-    "user": "oracle_user",
-    "password": "super_secret_password",
-    "database": "oracle_market_data",
-    "host": "localhost",
-    "port": 54321
+    "user": os.getenv("DB_USER", "oracle_user"),
+    "password": os.getenv("DB_PASS", "super_secret_password"),
+    "database": os.getenv("DB_NAME", "oracle_market_data"),
+    "host": os.getenv("DB_HOST", "localhost"), # Docker içinde bu "postgres_db" olacak
+    "port": int(os.getenv("DB_PORT", 54321))   # Docker içinde bu "5432" olacak
 }
 
 TARGET_COINS = ["BTCUSDT", "ETHUSDT", "SOLUSDT"]
@@ -74,8 +76,10 @@ async def main():
 
 
 if __name__ == "__main__":
-    # Windows'ta asyncio kullanırken çıkan bir hatayı önlemek için policy ayarı
-    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+    # MİMARIN NOTU: İşletim sistemi kontrolü (Cross-Platform Compatibility)
+    # Eğer sistem Windows ise Windows yamasını uygula, Linux (Docker) ise dokunma.
+    if sys.platform == 'win32':
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
     # Motoru ateşle
     try:
